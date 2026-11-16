@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { androidContactIntent, buildVCard, contactPhone, toE164, vcardFileName } from "./vcard.ts";
+import {
+  EXPORT_PART_SIZE,
+  androidContactIntent,
+  buildVCard,
+  buildVCardBatch,
+  contactPhone,
+  exportFileName,
+  exportParts,
+  toE164,
+  vcardFileName,
+} from "./vcard.ts";
 
 const base = { first_name: "Juan Carlos", last_name: "Pérez Ríos", mobile: "987654321", email: null };
 
@@ -85,4 +95,30 @@ test("androidContactIntent falls back to WhatsApp and escapes ; and = in names",
   const href = androidContactIntent({ ...base, first_name: "A;B=C", mobile: null, whatsapp: "912345678" }, "https://x/v");
   assert.match(href, /S\.phone=%2B51912345678;/);
   assert.match(href, /S\.name=A%3BB%3DC%20/);
+});
+
+test("buildVCardBatch joins one card per contact and skips contacts without a phone", () => {
+  const batch = buildVCardBatch([
+    { first_name: "Ana", last_name: "Torres", mobile: "987654321", whatsapp: null, email: null },
+    { first_name: "Sin", last_name: "Telefono", mobile: null, whatsapp: null, email: null },
+    { first_name: "Luis", last_name: "Rojas", mobile: null, whatsapp: "912345678", email: null },
+  ]);
+  assert.equal(batch.match(/BEGIN:VCARD/g)?.length, 2);
+  assert.match(batch, /FN:Ana Torres\r\nTEL;TYPE=CELL:\+51987654321/);
+  assert.match(batch, /FN:Luis Rojas\r\nTEL;TYPE=CELL:\+51912345678/);
+  assert.doesNotMatch(batch, /Telefono/);
+  assert.doesNotMatch(batch.replace(/\r\n/g, ""), /\n/);
+});
+
+test("exportParts splits contacts into files of 1,000", () => {
+  assert.equal(EXPORT_PART_SIZE, 1000);
+  assert.equal(exportParts(4270), 5);
+  assert.equal(exportParts(1000), 1);
+  assert.equal(exportParts(1001), 2);
+  assert.equal(exportParts(0), 0);
+});
+
+test("exportFileName numbers each part", () => {
+  assert.equal(exportFileName(1), "contactos-lumayo-parte-1.vcf");
+  assert.equal(exportFileName(5), "contactos-lumayo-parte-5.vcf");
 });

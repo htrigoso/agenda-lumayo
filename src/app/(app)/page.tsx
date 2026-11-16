@@ -13,6 +13,7 @@ import type { Client } from "@/components/client-form";
 import { StatCard } from "@/components/stat-card";
 import { ClientsView } from "@/components/clients-view";
 import { SearchBox } from "@/components/search-box";
+import { ExportContactsDialog } from "@/components/export-contacts-dialog";
 import { ListNavigationProvider } from "@/components/list-navigation";
 import { fetchClientsPage } from "@/lib/clients-query";
 import { filtersHref, parseListFilters } from "@/lib/list-filters";
@@ -77,9 +78,12 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/">, "searchParams">)
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
         <SearchBox filters={filters} />
         {isAdmin && (
-          <Button href="/clients/new" variant="contained" startIcon={<AddIcon />}>
-            Nuevo paciente
-          </Button>
+          <>
+            <ExportContactsDialog />
+            <Button href="/clients/new" variant="contained" startIcon={<AddIcon />} sx={{ whiteSpace: "nowrap" }}>
+              Nuevo paciente
+            </Button>
+          </>
         )}
       </Stack>
 

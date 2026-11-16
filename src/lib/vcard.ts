@@ -68,3 +68,23 @@ export function vcardFileName(c: Pick<VCardContact, "first_name" | "last_name">)
     .replace(/^-|-$/g, "");
   return `${slug || "contacto"}.vcf`;
 }
+
+/** Contacts per exported file: small enough for any phone or Google Contacts import. */
+export const EXPORT_PART_SIZE = 1000;
+
+/** One .vcf holding many contacts (one card each); contacts without a phone are skipped. */
+export function buildVCardBatch(contacts: VCardContact[]) {
+  return contacts
+    .filter((c) => contactPhone(c))
+    .map(buildVCard)
+    .join("");
+}
+
+/** Number of 1,000-contact files needed for `total` contacts. */
+export function exportParts(total: number) {
+  return Math.ceil(total / EXPORT_PART_SIZE);
+}
+
+export function exportFileName(part: number) {
+  return `contactos-lumayo-parte-${part}.vcf`;
+}
