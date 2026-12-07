@@ -4,6 +4,7 @@ import { useState } from "react";
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
+import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
@@ -15,6 +16,7 @@ import { LastCall } from "@/components/last-call";
 import { Reveal } from "@/components/motion";
 import { AZUL, GOLD } from "@/lib/brand";
 import { formatRecordNumber } from "@/lib/record";
+import { whatsappUrl } from "@/lib/phone";
 
 type Props = {
   client: Client;
@@ -29,6 +31,7 @@ type Props = {
 export function PatientTabs({ client, calls, today, isAdmin, initialTab }: Props) {
   const [tab, setTab] = useState<"ficha" | "llamadas">(initialTab);
   const name = `${client.first_name} ${client.last_name}`;
+  const whatsapp = client.whatsapp?.trim();
   // The newest call in the history is the one summarized on the patient row.
   const lastCaller: Record<string, string> =
     client.last_call_by && calls[0]?.staff_name ? { [client.last_call_by]: calls[0].staff_name } : {};
@@ -37,7 +40,7 @@ export function PatientTabs({ client, calls, today, isAdmin, initialTab }: Props
   return (
     <Box>
       <Reveal y={10}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap", mb: 3, rowGap: 1 }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap", mb: 1, rowGap: 1 }}>
           <Typography variant="h5" sx={{ fontWeight: 700 }}>
             {client.first_name} {client.last_name}
           </Typography>
@@ -61,6 +64,18 @@ export function PatientTabs({ client, calls, today, isAdmin, initialTab }: Props
           )}
           {(client.last_call_at || client.next_call_on) && (
             <LastCall call={client} staffNames={lastCaller} today={today} />
+          )}
+        </Stack>
+        <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 3 }}>
+          {whatsapp ? (
+            <>
+              <Typography variant="body2">WhatsApp: {whatsapp}</Typography>
+              <Link href={whatsappUrl(whatsapp)} target="_blank" rel="noopener noreferrer" underline="hover" variant="body2">
+                Abrir WhatsApp
+              </Link>
+            </>
+          ) : (
+            <Typography variant="body2" color="text.secondary">Sin WhatsApp registrado</Typography>
           )}
         </Stack>
       </Reveal>
